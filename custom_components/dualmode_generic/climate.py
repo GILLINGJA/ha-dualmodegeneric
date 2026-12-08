@@ -3,6 +3,8 @@
 Controls up to four toggleable devices (heater, cooler, fan, dryer) from one
 temperature sensor. The decisions live in ``controller.py``; this module turns
 them into service calls and handles Home Assistant state, timing and restore.
+
+Adding fan speed and swing directions (vertical/horizontal) is available in the built-in climate component, and will be included in this integration in the next release.
 """
 
 from __future__ import annotations
