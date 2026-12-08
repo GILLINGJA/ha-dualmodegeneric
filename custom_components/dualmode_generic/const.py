@@ -61,6 +61,11 @@ CONF_WATER_SETPOINT_HEAT_ENTITY = "water_setpoint_heat_entity"
 CONF_WATER_SETPOINT_COOL_ENTITY = "water_setpoint_cool_entity"
 CONF_WATER_TOLERANCE = "water_tolerance"
 
+# Fan mode and swing mode constants
+CONF_FAN_MODE_ENTITY = "fan_mode_entity"
+CONF_SWING_MODE_ENTITY = "swing_mode_entity"
+CONF_SWING_HORIZONTAL_MODE_ENTITY = "swing_horizontal_mode_entity"
+
 # Presets in display order, as in the built-in generic thermostat. Each takes
 # <preset>_temp, plus <preset>_temp_heater and <preset>_temp_cooler.
 PRESETS = (PRESET_AWAY, PRESET_COMFORT, PRESET_ECO, PRESET_HOME, PRESET_SLEEP, PRESET_ACTIVITY)

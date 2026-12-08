@@ -40,6 +40,9 @@ async def test_create_full(hass: HomeAssistant, entity_registry: er.EntityRegist
             "heater": HEATER,
             "cooler": COOLER,
             "fan": FAN,
+            "fan_mode_entity": "input_select.fan_mode",
+            "swing_mode_entity": "input_select.swing_mode",
+            "swing_horizontal_mode_entity": "input_select.swing_horizontal_mode",
         },
     )
     assert result["step_id"] == "behavior"
@@ -74,6 +77,9 @@ async def test_create_full(hass: HomeAssistant, entity_registry: er.EntityRegist
         "heater": HEATER,
         "cooler": COOLER,
         "fan": FAN,
+        "fan_mode_entity": "input_select.fan_mode",
+        "swing_mode_entity": "input_select.swing_mode",
+        "swing_horizontal_mode_entity": "input_select.swing_horizontal_mode",
         "enable_heat_cool": True,
         "fan_behavior": "cooler",
         "reverse_cycle": ["heater", "cooler"],
@@ -422,6 +428,27 @@ async def test_fan_with(hass: HomeAssistant) -> None:
     )
     assert "fan_with" not in entry.options
     assert "fan_off_delay" not in entry.options
+
+
+async def test_fan_mode_helper_conflicts_with_fan_with(hass: HomeAssistant) -> None:
+    """A linked fan mode helper and fan_with cannot both provide fan modes."""
+    result = await _start(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            "name": "Living room",
+            "target_sensor": SENSOR,
+            "heater": HEATER,
+            "fan": FAN,
+            "fan_mode_entity": "input_select.fan_mode",
+        },
+    )
+    assert result["step_id"] == "behavior"
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"fan_behavior": "neutral", "fan_with": ["heater"]}
+    )
+    assert result["errors"] == {"base": "fan_mode_entity_with_fan_with"}
 
 
 async def test_interlocks(hass: HomeAssistant) -> None:

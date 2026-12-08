@@ -32,6 +32,7 @@ from .const import (
     CONF_ENABLE_HEAT_COOL,
     CONF_FAN,
     CONF_FAN_BEHAVIOR,
+    CONF_FAN_MODE_ENTITY,
     CONF_FAN_OFF_DELAY,
     CONF_FAN_WITH,
     CONF_HEATER,
@@ -48,6 +49,8 @@ from .const import (
     CONF_PRECISION,
     CONF_REVERSE_CYCLE,
     CONF_SENSOR,
+    CONF_SWING_HORIZONTAL_MODE_ENTITY,
+    CONF_SWING_MODE_ENTITY,
     CONF_TAMPER_ENTITY,
     CONF_TARGET_TEMP,
     CONF_TARGET_TEMP_HIGH,
@@ -89,6 +92,9 @@ COMMON_SCHEMA = vol.Schema(
         vol.Optional(CONF_COOLER): cv.entity_id,
         vol.Required(CONF_SENSOR): cv.entity_id,
         vol.Optional(CONF_HUMIDITY_SENSOR): cv.entity_id,
+        vol.Optional(CONF_FAN_MODE_ENTITY): cv.entity_domain("input_select"),
+        vol.Optional(CONF_SWING_MODE_ENTITY): cv.entity_domain("input_select"),
+        vol.Optional(CONF_SWING_HORIZONTAL_MODE_ENTITY): cv.entity_domain("input_select"),
         vol.Optional(CONF_CONSENT_ENTITY): cv.entity_id,
         vol.Optional(CONF_FAN): cv.entity_id,
         vol.Optional(CONF_FAN_BEHAVIOR, default=Behavior.NEUTRAL.value): vol.In(BEHAVIORS),
@@ -185,6 +191,9 @@ class ThermostatConfig:
     unique_id: str | None
     sensor: str
     humidity_sensor: str | None
+    fan_mode_entity: str | None
+    swing_mode_entity: str | None
+    swing_horizontal_mode_entity: str | None
     consent_entity: str | None
     tamper_entity: str | None
     devices: Mapping[Role, str]
@@ -219,6 +228,9 @@ class ThermostatConfig:
     @classmethod
     def from_yaml(cls, config: Mapping[str, Any]) -> ThermostatConfig:
         """Build from a config validated by PLATFORM_SCHEMA."""
+        if config.get(CONF_FAN_MODE_ENTITY) and config.get(CONF_FAN_WITH):
+            raise vol.Invalid("'fan_mode_entity' cannot be combined with 'fan_with'")
+
         devices = {
             role: entity_id for role in Role if (entity_id := config.get(role.value)) is not None
         }
@@ -249,6 +261,9 @@ class ThermostatConfig:
             unique_id=config.get(CONF_UNIQUE_ID),
             sensor=config[CONF_SENSOR],
             humidity_sensor=config.get(CONF_HUMIDITY_SENSOR),
+            fan_mode_entity=config.get(CONF_FAN_MODE_ENTITY),
+            swing_mode_entity=config.get(CONF_SWING_MODE_ENTITY),
+            swing_horizontal_mode_entity=config.get(CONF_SWING_HORIZONTAL_MODE_ENTITY),
             consent_entity=config.get(CONF_CONSENT_ENTITY),
             tamper_entity=config.get(CONF_TAMPER_ENTITY),
             devices=devices,

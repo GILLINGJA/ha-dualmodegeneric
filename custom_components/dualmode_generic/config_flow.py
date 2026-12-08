@@ -37,6 +37,7 @@ from .const import (
     CONF_ENABLE_HEAT_COOL,
     CONF_FAN,
     CONF_FAN_BEHAVIOR,
+    CONF_FAN_MODE_ENTITY,
     CONF_FAN_OFF_DELAY,
     CONF_FAN_WITH,
     CONF_HEATER,
@@ -53,6 +54,8 @@ from .const import (
     CONF_PRECISION,
     CONF_REVERSE_CYCLE,
     CONF_SENSOR,
+    CONF_SWING_HORIZONTAL_MODE_ENTITY,
+    CONF_SWING_MODE_ENTITY,
     CONF_TAMPER_ENTITY,
     CONF_TARGET_TEMP,
     CONF_TARGET_TEMP_HIGH,
@@ -115,6 +118,10 @@ _STEP = selector.SelectSelector(
     selector.SelectSelectorConfig(options=STEPS, mode=selector.SelectSelectorMode.DROPDOWN)
 )
 
+_INPUT_SELECT = selector.EntitySelector(
+    selector.EntitySelectorConfig(domain="input_select")
+)
+
 DEVICES_SCHEMA = {
     vol.Required(CONF_SENSOR): _SENSOR,
     vol.Optional(CONF_HEATER): _DEVICE,
@@ -122,6 +129,9 @@ DEVICES_SCHEMA = {
     vol.Optional(CONF_FAN): _DEVICE,
     vol.Optional(CONF_DRYER): _DEVICE,
     vol.Optional(CONF_HUMIDITY_SENSOR): _SENSOR,
+    vol.Optional(CONF_FAN_MODE_ENTITY): _INPUT_SELECT,
+    vol.Optional(CONF_SWING_MODE_ENTITY): _INPUT_SELECT,
+    vol.Optional(CONF_SWING_HORIZONTAL_MODE_ENTITY): _INPUT_SELECT,
 }
 
 
@@ -295,6 +305,8 @@ async def _validate_devices(
 async def _validate_behavior(
     handler: SchemaCommonFlowHandler, user_input: dict[str, Any]
 ) -> dict[str, Any]:
+    if handler.options.get(CONF_FAN_MODE_ENTITY) and user_input.get(CONF_FAN_WITH):
+        raise SchemaFlowError("fan_mode_entity_with_fan_with")
     if user_input.get(CONF_FAN_WITH) and CONF_FAN in user_input.get(CONF_REVERSE_CYCLE, []):
         raise SchemaFlowError("fan_with_reverse_cycle")
     _check_durations(user_input, CONF_FAN_OFF_DELAY)
