@@ -3,6 +3,8 @@
 Controls up to four toggleable devices (heater, cooler, fan, dryer) from one
 temperature sensor. The decisions live in ``controller.py``; this module turns
 them into service calls and handles Home Assistant state, timing and restore.
+
+Optional input_select entities can provide fan, swing and horizontal swing modes.
 """
 
 from __future__ import annotations
@@ -213,9 +215,15 @@ class DualModeGenericThermostat(ClimateEntity, RestoreEntity):
         if self._presets:
             features |= ClimateEntityFeature.PRESET_MODE
             self._attr_preset_modes = [PRESET_NONE, *self._presets]
-        if config.fan_with:
+        if config.fan_mode_entity:
+            features |= ClimateEntityFeature.FAN_MODE
+        elif config.fan_with:
             features |= ClimateEntityFeature.FAN_MODE
             self._attr_fan_modes = [FAN_AUTO, FAN_ON, FAN_OFF]
+        if config.swing_mode_entity:
+            features |= ClimateEntityFeature.SWING_MODE
+        if config.swing_horizontal_mode_entity:
+            features |= ClimateEntityFeature.SWING_HORIZONTAL_MODE
         self._attr_supported_features = features
 
         self._hvac_mode = HVACMode.OFF
@@ -289,6 +297,23 @@ class DualModeGenericThermostat(ClimateEntity, RestoreEntity):
         if water := self._water_entities():
             self.async_on_remove(
                 async_track_state_change_event(self.hass, water, self._async_water_changed)
+            )
+        mode_entities = list(
+            dict.fromkeys(
+                entity_id
+                for entity_id in (
+                    config.fan_mode_entity,
+                    config.swing_mode_entity,
+                    config.swing_horizontal_mode_entity,
+                )
+                if entity_id
+            )
+        )
+        if mode_entities:
+            self.async_on_remove(
+                async_track_state_change_event(
+                    self.hass, mode_entities, self._async_mode_entity_changed
+                )
             )
         self.async_on_remove(
             async_track_state_change_event(
@@ -471,8 +496,60 @@ class DualModeGenericThermostat(ClimateEntity, RestoreEntity):
 
     @property
     def fan_mode(self) -> str | None:
-        """Return the fan mode, when the fan can run alongside other devices."""
+        """Return the linked fan mode, or the fan-with mode."""
+        if self._config.fan_mode_entity:
+            return self._mode_entity_value(self._config.fan_mode_entity)
         return self._fan_mode if self._config.fan_with else None
+
+    @property
+    def fan_modes(self) -> list[str] | None:
+        """Return the linked fan-mode choices, or the fan-with choices."""
+        if self._config.fan_mode_entity:
+            return self._mode_entity_options(self._config.fan_mode_entity)
+        return self._attr_fan_modes if self._config.fan_with else None
+
+    @property
+    def swing_mode(self) -> str | None:
+        """Return the linked swing mode."""
+        return self._mode_entity_value(self._config.swing_mode_entity)
+
+    @property
+    def swing_modes(self) -> list[str] | None:
+        """Return the linked swing-mode choices."""
+        if self._config.swing_mode_entity:
+            return self._mode_entity_options(self._config.swing_mode_entity)
+        return None
+
+    @property
+    def swing_horizontal_mode(self) -> str | None:
+        """Return the linked horizontal swing mode."""
+        return self._mode_entity_value(self._config.swing_horizontal_mode_entity)
+
+    @property
+    def swing_horizontal_modes(self) -> list[str] | None:
+        """Return the linked horizontal swing-mode choices."""
+        if self._config.swing_horizontal_mode_entity:
+            return self._mode_entity_options(self._config.swing_horizontal_mode_entity)
+        return None
+
+    def _mode_entity_value(self, entity_id: str | None) -> str | None:
+        """Return the current mode value from an input_select entity."""
+        if entity_id is None:
+            return None
+        state = self.hass.states.get(entity_id)
+        if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            return None
+        return state.state
+
+    def _mode_entity_options(self, entity_id: str) -> list[str]:
+        """Return the options from an input_select entity."""
+        state = self.hass.states.get(entity_id)
+        if state is None:
+            return []
+        options = state.attributes.get("options")
+        if not isinstance(options, list):
+            return []
+        return [option for option in options if isinstance(option, str)]
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
@@ -635,13 +712,66 @@ class DualModeGenericThermostat(ClimateEntity, RestoreEntity):
         self.async_write_ha_state()
 
     async def async_set_fan_mode(self, fan_mode: str) -> None:
-        """Choose whether the fan runs alongside the heater or cooler."""
+        """Set the linked fan mode, or choose how the fan follows other devices."""
+        if self._config.fan_mode_entity:
+            await self._async_set_mode_entity_option(
+                self._config.fan_mode_entity, fan_mode, "fan mode"
+            )
+            self.async_write_ha_state()
+            return
+
         was_managed = self._fan_managed()
         self._fan_mode = fan_mode
         await self._async_control(
             fan_changed=True, fan_released=was_managed and not self._fan_managed()
         )
         self.async_write_ha_state()
+
+    async def async_set_swing_mode(self, swing_mode: str) -> None:
+        """Set the linked swing mode."""
+        await self._async_set_mode_entity_option(
+            self._config.swing_mode_entity, swing_mode, "swing mode"
+        )
+        self.async_write_ha_state()
+
+    async def async_set_swing_horizontal_mode(self, swing_horizontal_mode: str) -> None:
+        """Set the linked horizontal swing mode."""
+        await self._async_set_mode_entity_option(
+            self._config.swing_horizontal_mode_entity,
+            swing_horizontal_mode,
+            "horizontal swing mode",
+        )
+        self.async_write_ha_state()
+
+    async def _async_set_mode_entity_option(
+        self, entity_id: str | None, option: str, mode_name: str
+    ) -> None:
+        """Select an option on the configured input_select."""
+        if entity_id is None:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="mode_entity_not_configured",
+                translation_placeholders={"entity_id": self.entity_id, "mode": mode_name},
+            )
+        options = self._mode_entity_options(entity_id)
+        if option not in options:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="unsupported_mode_option",
+                translation_placeholders={
+                    "entity_id": entity_id,
+                    "option": option,
+                    "options": ", ".join(options),
+                },
+            )
+        parent = self._context
+        await self.hass.services.async_call(
+            "input_select",
+            "select_option",
+            {ATTR_ENTITY_ID: entity_id, "option": option},
+            blocking=True,
+            context=Context(parent_id=parent.id if parent else None),
+        )
 
     async def async_turn_on(self) -> None:
         """Return to the last active mode."""
@@ -677,6 +807,11 @@ class DualModeGenericThermostat(ClimateEntity, RestoreEntity):
         if new_state is None or not _is_known(new_state):
             return
         self._async_update_humidity(new_state)
+        self.async_write_ha_state()
+
+    @callback
+    def _async_mode_entity_changed(self, _event: Event[EventStateChangedData]) -> None:
+        """Refresh climate attributes after a linked input_select changes."""
         self.async_write_ha_state()
 
     async def _async_gate_changed(self, event: Event[EventStateChangedData]) -> None:

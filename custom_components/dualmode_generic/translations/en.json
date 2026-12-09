@@ -11,7 +11,10 @@
           "cooler": "Cooler",
           "fan": "Fan",
           "dryer": "Dryer",
-          "target_humidity_sensor": "Humidity sensor"
+          "target_humidity_sensor": "Humidity sensor",
+          "fan_mode_entity": "Fan mode helper",
+          "swing_mode_entity": "Swing mode helper",
+          "swing_horizontal_mode_entity": "Horizontal swing mode helper"
         },
         "data_description": {
           "target_sensor": "The current temperature the thermostat acts on.",
@@ -19,7 +22,10 @@
           "cooler": "Switched on to cool.",
           "fan": "Runs in Fan only mode. It can also run alongside the heater or cooler: see the next step.",
           "dryer": "Runs in Dry mode.",
-          "target_humidity_sensor": "Optional. Only displayed as the current humidity; it doesn't affect control."
+          "target_humidity_sensor": "Optional. Only displayed as the current humidity; it doesn't affect control.",
+          "fan_mode_entity": "Optional input_select. Its current option and options become the climate fan mode and supported fan modes.",
+          "swing_mode_entity": "Optional input_select. Its current option and options become the climate swing mode and supported swing modes.",
+          "swing_horizontal_mode_entity": "Optional input_select. Its current option and options become the climate horizontal swing mode and supported horizontal swing modes."
         }
       },
       "behavior": {
@@ -220,6 +226,7 @@
       "zero_duration": "Durations must be longer than zero.",
       "max_below_min": "The maximum run time must be longer than the minimum run time.",
       "fan_with_reverse_cycle": "A reverse-cycle fan is the same unit as the heater or cooler, so it can't run alongside them.",
+      "fan_mode_entity_with_fan_with": "Choose either a fan mode helper or fan-with modes; they both provide the climate fan mode selector.",
       "water_needs_sensor": "Choose a water temperature sensor for the water guard."
     }
   },
@@ -244,7 +251,10 @@
           "cooler": "Cooler",
           "fan": "Fan",
           "dryer": "Dryer",
-          "target_humidity_sensor": "Humidity sensor"
+          "target_humidity_sensor": "Humidity sensor",
+          "fan_mode_entity": "Fan mode helper",
+          "swing_mode_entity": "Swing mode helper",
+          "swing_horizontal_mode_entity": "Horizontal swing mode helper"
         },
         "data_description": {
           "target_sensor": "The current temperature the thermostat acts on.",
@@ -252,7 +262,10 @@
           "cooler": "Switched on to cool.",
           "fan": "Runs in Fan only mode. It can also run alongside the heater or cooler: see the next step.",
           "dryer": "Runs in Dry mode.",
-          "target_humidity_sensor": "Optional. Only displayed as the current humidity; it doesn't affect control."
+          "target_humidity_sensor": "Optional. Only displayed as the current humidity; it doesn't affect control.",
+          "fan_mode_entity": "Optional input_select. Its current option and options become the climate fan mode and supported fan modes.",
+          "swing_mode_entity": "Optional input_select. Its current option and options become the climate swing mode and supported swing modes.",
+          "swing_horizontal_mode_entity": "Optional input_select. Its current option and options become the climate horizontal swing mode and supported horizontal swing modes."
         }
       },
       "behavior": {
@@ -453,6 +466,7 @@
       "zero_duration": "Durations must be longer than zero.",
       "max_below_min": "The maximum run time must be longer than the minimum run time.",
       "fan_with_reverse_cycle": "A reverse-cycle fan is the same unit as the heater or cooler, so it can't run alongside them.",
+      "fan_mode_entity_with_fan_with": "Choose either a fan mode helper or fan-with modes; they both provide the climate fan mode selector.",
       "water_needs_sensor": "Choose a water temperature sensor for the water guard."
     }
   },
@@ -492,6 +506,12 @@
     },
     "inverted_range": {
       "message": "The low target ({low}) must not be above the high target ({high})."
+    },
+    "mode_entity_not_configured": {
+      "message": "{entity_id} has no input_select configured for {mode}."
+    },
+    "unsupported_mode_option": {
+      "message": "{option} is not a valid option for {entity_id}. Supported options: {options}."
     }
   },
   "services": {

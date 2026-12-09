@@ -5,6 +5,7 @@ One thermostat for up to four separate devices: a **heater**, a **cooler**, a **
 - Each device adds a mode: a heater adds Heat, a cooler adds Cool, a fan adds Fan only and a dryer adds Dry.
 - A heater and a cooler together can also offer **Heat/cool**, which keeps the temperature within a range.
 - The fan can also run alongside the heater or cooler, with Auto and On fan modes.
+- Optional `input_select` helpers can provide the climate entity's fan, swing and horizontal swing modes.
 - Presets, run-time limits, consent and tamper entities, and a water temperature guard for hydronic systems.
 - Set it up from the UI or in YAML.
 
@@ -43,6 +44,8 @@ climate:
     heater: switch.heater
     cooler: switch.air_conditioner
     fan: switch.fan
+    swing_mode_entity: input_select.aircon_swing
+    swing_horizontal_mode_entity: input_select.aircon_horizontal_swing
     enable_heat_cool: true
     cold_tolerance: 0.3
     hot_tolerance: 0.3
@@ -78,6 +81,8 @@ After editing YAML, call the `dualmode_generic.reload` action to apply changes w
 | `away_temp`, `comfort_temp`, `eco_temp`, `home_temp`, `sleep_temp`, `activity_temp` | – | Target for each preset. Setting any of a preset's temperatures adds the preset. |
 | `away_temp_heater`, `away_temp_cooler` (and the same for every preset) | – | The preset's targets for heating and cooling. In Heat/cool they set the low and high ends of the range. Where a preset has no temperature for the mode, your own target applies. |
 | `fan_with` | – | `heater`, `cooler` or both: adds fan modes, and in Auto the fan runs whenever these devices run. See [Fan modes](#fan-modes). |
+| `fan_mode_entity` | – | An `input_select` whose current option and options provide the climate entity's fan mode and supported fan modes. Cannot be combined with `fan_with`. |
+| `swing_mode_entity`, `swing_horizontal_mode_entity` | – | `input_select` helpers providing the current swing mode and their supported choices. Climate mode changes select the corresponding helper option. |
 | `fan_off_delay` | – | In Auto, the fan keeps running this long after the device stops. |
 | `consent_entity` | – | While this entity isn't `on`, every device is kept off. |
 | `tamper_entity` | – | While this entity is `on`, every device is kept off. Unavailable doesn't block. |

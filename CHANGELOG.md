@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Optional input_select entities can supply the climate fan, swing and horizontal swing modes.
 - No `KeyError` in the log when a device goes unavailable or unknown with no command waiting for it, for example while Home Assistant starts. Before, it was logged once per device at every startup.
 
 ## 1.0.0

@@ -16,9 +16,12 @@ from .const import (
     CONF_COOLER,
     CONF_DRYER,
     CONF_FAN,
+    CONF_FAN_MODE_ENTITY,
     CONF_HEATER,
     CONF_HUMIDITY_SENSOR,
     CONF_SENSOR,
+    CONF_SWING_HORIZONTAL_MODE_ENTITY,
+    CONF_SWING_MODE_ENTITY,
     CONF_TAMPER_ENTITY,
     CONF_WATER_SENSOR,
     CONF_WATER_SETPOINT_COOL_ENTITY,
@@ -33,7 +36,10 @@ ENTITY_OPTIONS = (
     CONF_HEATER,
     CONF_COOLER,
     CONF_FAN,
+    CONF_FAN_MODE_ENTITY,
     CONF_DRYER,
+    CONF_SWING_MODE_ENTITY,
+    CONF_SWING_HORIZONTAL_MODE_ENTITY,
     CONF_CONSENT_ENTITY,
     CONF_TAMPER_ENTITY,
     CONF_WATER_SENSOR,
@@ -69,3 +75,4 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a thermostat created in the UI."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+

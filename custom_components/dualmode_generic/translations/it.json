@@ -11,7 +11,10 @@
           "cooler": "Raffrescamento",
           "fan": "Ventilatore",
           "dryer": "Deumidificatore",
-          "target_humidity_sensor": "Sensore di umidità"
+          "target_humidity_sensor": "Sensore di umidità",
+          "fan_mode_entity": "Selettore modalità ventilatore",
+          "swing_mode_entity": "Selettore oscillazione",
+          "swing_horizontal_mode_entity": "Selettore oscillazione orizzontale"
         },
         "data_description": {
           "target_sensor": "La temperatura attuale su cui agisce il termostato.",
@@ -19,7 +22,10 @@
           "cooler": "Acceso per raffrescare.",
           "fan": "Funziona in modalità Solo ventilatore. Può anche funzionare insieme al riscaldamento o al raffrescamento: vedi il passaggio successivo.",
           "dryer": "Funziona in modalità Deumidificazione.",
-          "target_humidity_sensor": "Facoltativo. Viene solo mostrato come umidità attuale; non influisce sul controllo."
+          "target_humidity_sensor": "Facoltativo. Viene solo mostrato come umidità attuale; non influisce sul controllo.",
+          "fan_mode_entity": "Input_select facoltativo. L'opzione corrente e le opzioni disponibili diventano la modalità ventilatore del termostato.",
+          "swing_mode_entity": "Input_select facoltativo. L'opzione corrente e le opzioni disponibili diventano la modalità oscillazione del termostato.",
+          "swing_horizontal_mode_entity": "Input_select facoltativo. L'opzione corrente e le opzioni disponibili diventano la modalità oscillazione orizzontale del termostato."
         }
       },
       "behavior": {
@@ -220,6 +226,7 @@
       "zero_duration": "Le durate devono essere maggiori di zero.",
       "max_below_min": "La durata massima del ciclo deve superare quella minima.",
       "fan_with_reverse_cycle": "Un ventilatore a ciclo inverso è la stessa unità del riscaldamento o del raffrescamento, quindi non può funzionare insieme a loro.",
+      "fan_mode_entity_with_fan_with": "Scegli un selettore della modalità ventilatore oppure le modalità fan-with: entrambi controllano la stessa selezione del termostato.",
       "water_needs_sensor": "Scegli un sensore di temperatura dell'acqua per la guardia."
     }
   },
@@ -244,7 +251,10 @@
           "cooler": "Raffrescamento",
           "fan": "Ventilatore",
           "dryer": "Deumidificatore",
-          "target_humidity_sensor": "Sensore di umidità"
+              "target_humidity_sensor": "Sensore di umidità",
+              "fan_mode_entity": "Selettore modalità ventilatore",
+              "swing_mode_entity": "Selettore oscillazione",
+              "swing_horizontal_mode_entity": "Selettore oscillazione orizzontale"
         },
         "data_description": {
           "target_sensor": "La temperatura attuale su cui agisce il termostato.",
@@ -252,7 +262,10 @@
           "cooler": "Acceso per raffrescare.",
           "fan": "Funziona in modalità Solo ventilatore. Può anche funzionare insieme al riscaldamento o al raffrescamento: vedi il passaggio successivo.",
           "dryer": "Funziona in modalità Deumidificazione.",
-          "target_humidity_sensor": "Facoltativo. Viene solo mostrato come umidità attuale; non influisce sul controllo."
+          "target_humidity_sensor": "Facoltativo. Viene solo mostrato come umidità attuale; non influisce sul controllo.",
+          "fan_mode_entity": "Input_select facoltativo. L'opzione corrente e le opzioni disponibili diventano la modalità ventilatore del termostato.",
+          "swing_mode_entity": "Input_select facoltativo. L'opzione corrente e le opzioni disponibili diventano la modalità oscillazione del termostato.",
+          "swing_horizontal_mode_entity": "Input_select facoltativo. L'opzione corrente e le opzioni disponibili diventano la modalità oscillazione orizzontale del termostato."
         }
       },
       "behavior": {
@@ -453,6 +466,7 @@
       "zero_duration": "Le durate devono essere maggiori di zero.",
       "max_below_min": "La durata massima del ciclo deve superare quella minima.",
       "fan_with_reverse_cycle": "Un ventilatore a ciclo inverso è la stessa unità del riscaldamento o del raffrescamento, quindi non può funzionare insieme a loro.",
+      "fan_mode_entity_with_fan_with": "Scegli un selettore della modalità ventilatore oppure le modalità fan-with: entrambi controllano la stessa selezione del termostato.",
       "water_needs_sensor": "Scegli un sensore di temperatura dell'acqua per la guardia."
     }
   },
@@ -492,6 +506,12 @@
     },
     "inverted_range": {
       "message": "Il target inferiore ({low}) non deve superare quello superiore ({high})."
+    },
+    "mode_entity_not_configured": {
+      "message": "{entity_id} non ha un input_select configurato per {mode}."
+    },
+    "unsupported_mode_option": {
+      "message": "{option} non è un'opzione valida per {entity_id}. Opzioni supportate: {options}."
     }
   },
   "services": {
